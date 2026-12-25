@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AutoReplyTyper.Core/AutoReplyTyper.Core.csproj" />
+    <Project Path="src/AutoReplyTyper/AutoReplyTyper.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AutoReplyTyper.Core.Tests/AutoReplyTyper.Core.Tests.csproj" />
+  </Folder>
+</Solution>

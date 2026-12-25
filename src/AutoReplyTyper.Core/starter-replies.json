@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "replies": [
+    {
+      "title": "تم الاستلام",
+      "body": "السلام عليكم ورحمة الله،\n\nتم استلام طلبكم وجارٍ العمل عليه، وسنوافيكم بالمستجدات في أقرب وقت.",
+      "language": "Ar",
+      "category": "عام",
+      "isFavorite": true
+    },
+    {
+      "title": "طلب معلومات",
+      "body": "السلام عليكم،\n\nلنتمكن من مساعدتكم، نأمل تزويدنا بما يلي:\n1. وصف المشكلة\n2. صورة من رسالة الخطأ إن وجدت\n3. وقت حدوث المشكلة",
+      "language": "Ar",
+      "category": "عام",
+      "isFavorite": true
+    },
+    {
+      "title": "تم حل المشكلة",
+      "body": "السلام عليكم [اسم العميل]،\n\nتمت معالجة طلبكم رقم [رقم الطلب]. نأمل التأكد من جهتكم، وإبلاغنا إن استمرت المشكلة.",
+      "language": "Ar",
+      "category": "متابعة",
+      "isFavorite": false
+    },
+    {
+      "title": "متابعة طلب",
+      "body": "السلام عليكم،\n\nنود متابعة الطلب رقم [رقم الطلب]. هل ما زلتم بحاجة إلى المساعدة؟",
+      "language": "Ar",
+      "category": "متابعة",
+      "isFavorite": false
+    },
+    {
+      "title": "إعادة تشغيل الجهاز",
+      "body": "نأمل حفظ أعمالكم وإعادة تشغيل الجهاز، ثم المحاولة مرة أخرى وإفادتنا بالنتيجة.",
+      "language": "Ar",
+      "category": "حلول سريعة",
+      "isFavorite": false
+    },
+    {
+      "title": "مشغول الآن",
+      "body": "أنا مشغول حاليًا، وسأعاود التواصل معك قريبًا.",
+      "language": "Ar",
+      "category": "عام",
+      "isFavorite": false
+    },
+    {
+      "title": "Got It",
+      "body": "Got it, thanks for the update 👍",
+      "language": "En",
+      "category": "General",
+      "isFavorite": true
+    },
+    {
+      "title": "Busy Right Now",
+      "body": "I’m a bit busy at the moment, I’ll get back to you shortly.",
+      "language": "En",
+      "category": "General",
+      "isFavorite": false
+    },
+    {
+      "title": "Bug Report",
+      "body": "Issue Description:\nThe application crashes when clicking the submit button.\n\nSteps to Reproduce:\n1. Open the application\n2. Navigate to the form\n3. Click submit\n\nExpected Result:\nForm should be submitted successfully",
+      "language": "En",
+      "category": "Support",
+      "isFavorite": false
+    },
+    {
+      "title": "Follow-up Email",
+      "body": "Dear,\n\nI hope you're doing well.\nI wanted to follow up regarding my previous message and check if there are any updates.\nLooking forward to your response.\n\nBest regards,\nAmmar",
+      "language": "En",
+      "category": "Email",
+      "isFavorite": false
+    },
+    {
+      "title": "Leave Request",
+      "body": "Dear,\n\nI would like to request leave starting from [Start Date] to [End Date].\nPlease let me know if any arrangements are needed during my absence.\n\nBest regards,\nAmmar",
+      "language": "En",
+      "category": "Email",
+      "isFavorite": false
+    }
+  ]
+}
