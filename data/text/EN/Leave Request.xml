@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Button>
+  <DisplayName>Leave Request</DisplayName>
+  <Tag>Dear,
+  
+I would like to request leave starting from [Start Date] to [End Date].
+Please let me know if any arrangements are needed during my absence.
+  
+Best regards,
+Ammar</Tag>
+  <Language>EN</Language>
+</Button>

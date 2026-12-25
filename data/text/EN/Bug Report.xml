@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Button>
+  <DisplayName>Bug Report</DisplayName>
+  <Tag>Issue Description:
+The application crashes when clicking the submit button.
+  
+Steps to Reproduce:
+1. Open the application
+2. Navigate to the form
+3. Click submit
+  
+Expected Result:
+Form should be submitted successfully</Tag>
+  <Language>EN</Language>
+</Button>
