@@ -1,6 +1,6 @@
 # End-to-end check on real Windows: start the app beside another window, press Enter in the
 # search box, and expect the first reply in that window and the old clipboard content restored.
-# Uses a throwaway %APPDATA%, so running it locally does not touch your replies.
+# Uses a throwaway data folder, so running it locally does not touch your replies.
 param([Parameter(Mandatory)][string]$Exe)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -25,8 +25,7 @@ $out = "$work\out.txt"
 $target = Start-Process powershell -PassThru -ArgumentList '-NoProfile', '-Sta', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\target.ps1`"", '-Out', "`"$out`""
 if (-not (WaitFor { Test-Path "$out.ready" } 30)) { Fail 'The target window did not open.' }
 
-$env:APPDATA = $work
-$app = Start-Process (Resolve-Path $Exe) -PassThru
+$app = Start-Process (Resolve-Path $Exe) -PassThru -ArgumentList '--data', "`"$data`""
 try {
     $screen = [System.Windows.Forms.Screen]::PrimaryScreen
     $shot = New-Object System.Drawing.Bitmap $screen.Bounds.Width, $screen.Bounds.Height

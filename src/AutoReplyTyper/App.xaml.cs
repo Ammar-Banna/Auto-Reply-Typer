@@ -12,8 +12,11 @@ public partial class App : Application
 {
     const string InstanceName = @"Local\AutoReplyTyper-6C0E3B52";
 
+    /// <summary><c>--data folder</c> when given, otherwise <c>%APPDATA%\AutoReplyTyper</c>.</summary>
     public static string DataFolder { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AutoReplyTyper");
+        Environment.GetCommandLineArgs() is [_, "--data", var folder]
+            ? Path.GetFullPath(folder)
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AutoReplyTyper");
 
     /// <summary>Raised after the effective theme changed.</summary>
     public static event Action? ThemeChanged;
