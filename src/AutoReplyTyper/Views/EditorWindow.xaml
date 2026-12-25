@@ -8,30 +8,36 @@
         <TextBox x:Name="TitleBox" MaxLength="80" TextChanged="OnTitleChanged" AutomationProperties.Name="{DynamicResource ReplyTitle}" />
         <TextBlock x:Name="TitleNote" Style="{StaticResource Hint}" Margin="0,6,0,0" Visibility="Collapsed" />
 
-        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource ReplyBody}" />
+        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+            <TextBlock Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center" Text="{DynamicResource ReplyBody}" />
+            <ToggleButton x:Name="FieldsHelp" Style="{StaticResource ButtonBase}" Foreground="{DynamicResource AccentBrush}" Width="32" Height="32" Margin="4,0,0,0"
+                          ToolTip="{DynamicResource FieldsHelp}" AutomationProperties.Name="{DynamicResource FieldsHelp}">
+                <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" />
+            </ToggleButton>
+            <Popup x:Name="FieldsPopup" PlacementTarget="{Binding ElementName=FieldsHelp}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                   IsOpen="{Binding IsChecked, ElementName=FieldsHelp, Mode=TwoWay}"
+                   Opened="OnHelpOpened" Closed="OnHelpClosed">
+                <Border Width="340" Padding="16,12" CornerRadius="6" Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource ControlBrush}" BorderThickness="1">
+                    <StackPanel TextElement.Foreground="{DynamicResource TextBrush}">
+                        <TextBlock FontWeight="SemiBold" Text="{DynamicResource FieldsHelpTitle}" />
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="{DynamicResource FieldsHelpText}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" Text="{DynamicResource FieldsHelpWrite}" />
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource FieldsHelpExample}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{DynamicResource FieldsHelpGet}" />
+                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource FieldsHelpResult}" />
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </StackPanel>
         <TextBox x:Name="BodyBox" Height="200" AcceptsReturn="True" TextWrapping="Wrap" Padding="6,8" VerticalContentAlignment="Top"
                  VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource ReplyBody}" />
-        <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="{DynamicResource FieldsHint}" />
 
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="24" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Category}" />
-                <TextBox x:Name="CategoryBox" MaxLength="40" AutomationProperties.Name="{DynamicResource Category}" />
-                <WrapPanel x:Name="Suggestions" Margin="0,8,0,0" />
-            </StackPanel>
-            <StackPanel Grid.Column="2">
-                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Language}" />
-                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                    <RadioButton x:Name="ArabicChip" Style="{StaticResource Chip}" Content="العربية" GroupName="Language" Checked="OnLanguageChanged" />
-                    <RadioButton x:Name="EnglishChip" Style="{StaticResource Chip}" Content="English" GroupName="Language" Checked="OnLanguageChanged" />
-                </StackPanel>
-            </StackPanel>
-        </Grid>
+        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Language}" />
+        <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="ArabicChip" Style="{StaticResource Chip}" Content="العربية" GroupName="Language" Checked="OnLanguageChanged" />
+            <RadioButton x:Name="EnglishChip" Style="{StaticResource Chip}" Content="English" GroupName="Language" Checked="OnLanguageChanged" />
+        </StackPanel>
 
         <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" Margin="0,12,0,0" Visibility="Collapsed"
                    AutomationProperties.LiveSetting="Assertive" />

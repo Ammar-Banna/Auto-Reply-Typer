@@ -11,6 +11,7 @@
     <Geometry x:Key="IconSettings">M3,6 H9 M13,6 H17 M3,14 H7 M11,14 H17 M11,4 A2,2 0 1 1 10.99,4 M9,12 A2,2 0 1 1 8.99,12</Geometry>
     <Geometry x:Key="IconMore">M10,4 A0.6,0.6 0 1 1 9.99,4 M10,9.4 A0.6,0.6 0 1 1 9.99,9.4 M10,14.8 A0.6,0.6 0 1 1 9.99,14.8</Geometry>
     <Geometry x:Key="IconStar">M10,2.8 L12.2,7.5 L17.3,8.1 L13.5,11.6 L14.5,16.7 L10,14.2 L5.5,16.7 L6.5,11.6 L2.7,8.1 L7.8,7.5 Z</Geometry>
+    <Geometry x:Key="IconInfo">M10,2.5 A7.5,7.5 0 1 1 9.99,2.5 M10,9 V14 M10,6.2 V6.3</Geometry>
     <Geometry x:Key="IconAdd">M10,4 V16 M4,10 H16</Geometry>
 
     <Style x:Key="Icon" TargetType="Path">

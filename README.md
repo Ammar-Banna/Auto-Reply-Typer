@@ -7,8 +7,8 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/panel-light.png" width="280" alt="اللوحة بالمظهر الفاتح">
-  <img src="docs/images/panel-dark.png" width="280" alt="اللوحة بالمظهر الداكن">
+  <img src="docs/images/panel-light.png" width="256" alt="اللوحة بالمظهر الفاتح">
+  <img src="docs/images/panel-dark.png" width="256" alt="اللوحة بالمظهر الداكن">
 </p>
 
 <div dir="rtl">
@@ -17,7 +17,7 @@
 
 - **إدراج كامل ودقيق:** يظهر الرد دفعة واحدة برموزه وأسطره، ولا يُرسل تلقائيًا، ثم يعود ما كان في الحافظة.
 - **حقول متغيرة:** اكتب `[اسم العميل]` داخل الرد، فيسألك البرنامج عن القيمة قبل الإدراج.
-- **بحث وتصنيفات ومفضلة:** والبحث لا يفرّق بين (أ، إ، ا) ولا بين (ة، ه).
+- **بحث ومفضلة:** زر النجمة يعرض المفضلة وحدها، والبحث لا يفرّق بين (أ، إ، ا) ولا بين (ة، ه).
 - **إدارة كاملة:** إضافة وتعديل وترتيب، وحذف يمكن التراجع عنه.
 - **على ذوقك:** يمين أو يسار، فاتح أو داكن، وعنوان اللوحة قابل للتغيير.
 
@@ -72,6 +72,6 @@ dotnet publish src/AutoReplyTyper -p:PublishProfile=Portable   # artifacts/AutoR
 | `src/AutoReplyTyper` | The WPF panel, dialogs and Windows integration |
 | `tests/smoke` | End-to-end insertion check that CI runs on Windows |
 
-Pushing a tag such as `v2.0.0` builds the `.exe` and publishes it as a GitHub release.
+Pushing a tag such as `v2.1.0`, or creating a release on GitHub, builds the `.exe` and attaches it to the release.
 
 The bundled IBM Plex Sans Arabic font is licensed under the [SIL Open Font License](src/AutoReplyTyper/Resources/Fonts/OFL.txt).

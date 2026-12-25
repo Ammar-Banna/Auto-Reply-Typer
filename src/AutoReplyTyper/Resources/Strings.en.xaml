@@ -3,8 +3,6 @@
                     xmlns:s="clr-namespace:System;assembly=System.Runtime">
     <FlowDirection x:Key="Direction">LeftToRight</FlowDirection>
     <s:String x:Key="Search">Search replies</s:String>
-    <s:String x:Key="All">All</s:String>
-    <s:String x:Key="Favorites">Favourites</s:String>
     <s:String x:Key="AddReply">Add reply</s:String>
     <s:String x:Key="EditReply">Edit reply</s:String>
     <s:String x:Key="Edit">Edit</s:String>
@@ -21,7 +19,7 @@
     <s:String x:Key="Minimize">Minimise</s:String>
     <s:String x:Key="Close">Close</s:String>
     <s:String x:Key="EmptyLibrary">No replies yet. Add your first one to use it with a single click.</s:String>
-    <s:String x:Key="EmptySearch">No matching reply. Try another word or category.</s:String>
+    <s:String x:Key="EmptySearch">No matching reply. Try another word.</s:String>
     <s:String x:Key="Inserted">Inserted “{0}”</s:String>
     <s:String x:Key="CopiedInstead">Could not reach the window. The reply is copied: press Ctrl+V where you need it.</s:String>
     <s:String x:Key="Copied">Reply copied</s:String>
@@ -34,9 +32,7 @@
     <s:String x:Key="HotKeyTaken">The shortcut {0} is used by another program. Choose another in Settings.</s:String>
     <s:String x:Key="ReplyTitle">Name</s:String>
     <s:String x:Key="ReplyBody">Text</s:String>
-    <s:String x:Key="Category">Category (optional)</s:String>
     <s:String x:Key="Language">Language</s:String>
-    <s:String x:Key="FieldsHint">Write [Customer name] in the text to be asked for the value before inserting.</s:String>
     <s:String x:Key="Save">Save</s:String>
     <s:String x:Key="Cancel">Cancel</s:String>
     <s:String x:Key="TitleRequired">Enter a name for the reply.</s:String>
@@ -61,4 +57,13 @@
     <s:String x:Key="ImportResult">Added: {0}, duplicates: {1}, unreadable: {2}</s:String>
     <s:String x:Key="ExportDone">All replies exported.</s:String>
     <s:String x:Key="UnexpectedError">Something unexpected went wrong. Details are in error.log in the data folder.</s:String>
+    <s:String x:Key="EmptyFavorites">No favourites yet. Press the star beside a reply to add it here.</s:String>
+    <s:String x:Key="FavoritesOnly">Favourites only</s:String>
+    <s:String x:Key="FieldsHelp">How to add a field</s:String>
+    <s:String x:Key="FieldsHelpTitle">Fields that change every time</s:String>
+    <s:String x:Key="FieldsHelpText">Write a field name in square brackets anywhere in the text, and you will be asked for its value before inserting.</s:String>
+    <s:String x:Key="FieldsHelpWrite">You write</s:String>
+    <s:String x:Key="FieldsHelpGet">It inserts</s:String>
+    <s:String x:Key="FieldsHelpExample">Hello [Customer name], your request number is [Request number].</s:String>
+    <s:String x:Key="FieldsHelpResult">Hello Sara, your request number is 1234.</s:String>
 </ResourceDictionary>

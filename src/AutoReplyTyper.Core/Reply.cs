@@ -8,7 +8,6 @@ public sealed record Reply
     public string Title { get; init; } = "";
     public string Body { get; init; } = "";
     public ReplyLanguage Language { get; init; }
-    public string Category { get; init; } = "";
     public bool IsFavorite { get; init; }
 
     public bool HasSameContent(Reply other) =>
