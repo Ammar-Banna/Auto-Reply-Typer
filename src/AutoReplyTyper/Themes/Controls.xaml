@@ -42,6 +42,16 @@
         </Setter>
     </Style>
 
+    <Style x:Key="ChipFocusRing">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" RadiusX="17" RadiusY="17" Margin="-3" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="ButtonBase" TargetType="ButtonBase">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -101,6 +111,7 @@
 
     <Style x:Key="Chip" TargetType="RadioButton" BasedOn="{StaticResource ButtonBase}">
         <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ChipFocusRing}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
@@ -139,7 +150,8 @@
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="1" CornerRadius="6">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
+                        <!-- TextBox applies its own Padding to this part. -->
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
@@ -267,7 +279,6 @@
     <Style x:Key="Dialog" TargetType="Window" BasedOn="{StaticResource AppWindow}">
         <Setter Property="ShowInTaskbar" Value="False" />
         <Setter Property="Topmost" Value="True" />
-        <Setter Property="WindowStartupLocation" Value="CenterScreen" />
         <Setter Property="ResizeMode" Value="NoResize" />
     </Style>
 </ResourceDictionary>

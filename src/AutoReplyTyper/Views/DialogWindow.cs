@@ -7,7 +7,11 @@ namespace AutoReplyTyper.Views;
 /// <summary>Shared behaviour of the dialogs: style, and a title bar that follows the theme.</summary>
 public class DialogWindow : Window
 {
-    protected DialogWindow() => SetResourceReference(StyleProperty, "Dialog");
+    protected DialogWindow()
+    {
+        SetResourceReference(StyleProperty, "Dialog");
+        WindowStartupLocation = WindowStartupLocation.CenterScreen; // not a dependency property, so not in the style
+    }
 
     protected override void OnSourceInitialized(EventArgs e)
     {

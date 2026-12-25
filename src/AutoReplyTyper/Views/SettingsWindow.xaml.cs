@@ -22,6 +22,7 @@ public partial class SettingsWindow : DialogWindow
         TitleBox.Text = settings.Language == ReplyLanguage.Ar ? settings.TitleAr : settings.TitleEn;
         AddChoices(Themes, settings.Theme, t => App.Text("Theme" + t), t => Result = Result with { Theme = t });
         AddChoices(HotKeys, settings.HotKey, GlobalHotKey.Label, k => Result = Result with { HotKey = k });
+        Loaded += (_, _) => TitleBox.Focus();
     }
 
     void AddChoices<T>(Panel panel, T current, Func<T, string> label, Action<T> choose) where T : struct, Enum

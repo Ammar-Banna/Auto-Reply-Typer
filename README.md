@@ -1,13 +1,75 @@
-# Auto Reply Typer
+<div dir="rtl">
 
-A small Windows side panel that types ready-made replies into the active window with one click.
+# الردود التلقائية · Auto Reply Typer
 
-## Features
-- Arabic and English reply buttons
-- Add and delete your own replies (saved as XML in `data/text/`)
-- Dock the panel to the left or right edge of the screen
+لوحة جانبية لويندوز تُدرج ردودك الجاهزة، بالعربية والإنجليزية، في أي برنامج بضغطة واحدة.
 
-## Run
-Double-click `AutoReplyTyper.exe` or `launch.bat`. Keep the `data` folder next to it.
+</div>
 
-Built with PowerShell and Windows Forms.
+<p align="center">
+  <img src="docs/images/panel-light.png" width="280" alt="اللوحة بالمظهر الفاتح">
+  <img src="docs/images/panel-dark.png" width="280" alt="اللوحة بالمظهر الداكن">
+</p>
+
+<div dir="rtl">
+
+## المزايا
+
+- **إدراج كامل ودقيق:** يظهر الرد دفعة واحدة برموزه وأسطره، ولا يُرسل تلقائيًا، ثم يعود ما كان في الحافظة.
+- **حقول متغيرة:** اكتب `[اسم العميل]` داخل الرد، فيسألك البرنامج عن القيمة قبل الإدراج.
+- **بحث وتصنيفات ومفضلة:** والبحث لا يفرّق بين (أ، إ، ا) ولا بين (ة، ه).
+- **إدارة كاملة:** إضافة وتعديل وترتيب، وحذف يمكن التراجع عنه.
+- **على ذوقك:** يمين أو يسار، فاتح أو داكن، وعنوان اللوحة قابل للتغيير.
+
+## التشغيل
+
+ضع `AutoReplyTyper.exe` في أي مجلد وشغّله. لا يحتاج إلى تثبيت، ويعمل على ويندوز 10 و11 (‏64 بت).
+
+**لديك النسخة القديمة؟** ضع الملف الجديد بجانب مجلد `data` القديم قبل أول تشغيل، وستُستورد ردودك تلقائيًا. ويمكنك لاحقًا استيراد ملفات XML من الإعدادات.
+
+## الاختصارات
+
+| الاختصار | الوظيفة |
+|---|---|
+| `Ctrl+Alt+Space` | إظهار اللوحة أو إخفاؤها (يمكن تغييره) |
+| `Enter` في البحث | إدراج أول نتيجة |
+| `Ctrl+N` / `Ctrl+F` | رد جديد / البحث |
+| `F2` / `Del` / `Ctrl+Z` | تعديل / حذف / تراجع |
+| `Alt+↑` / `Alt+↓` | ترتيب الردود |
+
+## بياناتك
+
+تُحفظ على جهازك فقط في `%APPDATA%\AutoReplyTyper`، مع نسخة احتياطية تلقائية. لا يتصل البرنامج بالإنترنت.
+
+**حد معروف:** لا يستطيع البرنامج الكتابة في نافذة تعمل «كمسؤول» إلا إذا شغّلته كمسؤول أيضًا.
+
+</div>
+
+---
+
+## English
+
+A Windows side panel that inserts ready-made Arabic and English replies into any program with one click.
+Replies are pasted whole, so symbols and line breaks arrive intact, nothing is sent for you, and your
+clipboard is restored afterwards. Your data stays in `%APPDATA%\AutoReplyTyper`.
+
+To move from version 1, put the new `AutoReplyTyper.exe` beside the old `data` folder before the first run.
+
+### Development
+
+Requires the .NET 10 SDK. The core library and its tests also run on Linux and macOS.
+
+```sh
+dotnet test tests/AutoReplyTyper.Core.Tests
+dotnet publish src/AutoReplyTyper -p:PublishProfile=Portable   # artifacts/AutoReplyTyper.exe
+```
+
+| Path | Contents |
+|---|---|
+| `src/AutoReplyTyper.Core` | Replies, search, placeholders, storage, import |
+| `src/AutoReplyTyper` | The WPF panel, dialogs and Windows integration |
+| `tests/smoke` | End-to-end insertion check that CI runs on Windows |
+
+Pushing a tag such as `v2.0.0` builds the `.exe` and publishes it as a GitHub release.
+
+The bundled IBM Plex Sans Arabic font is licensed under the [SIL Open Font License](src/AutoReplyTyper/Resources/Fonts/OFL.txt).

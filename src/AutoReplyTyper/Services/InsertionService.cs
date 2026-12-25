@@ -13,6 +13,7 @@ enum InsertOutcome { Inserted, CopiedOnly, ClipboardBusy }
 static class InsertionService
 {
     static readonly TimeSpan PasteTime = TimeSpan.FromMilliseconds(700);
+    static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(80);
     static readonly string[] KeptFormats =
         [DataFormats.UnicodeText, DataFormats.Html, DataFormats.Rtf, DataFormats.FileDrop, DataFormats.Bitmap];
     static readonly ushort[] InterferingKeys =
@@ -25,11 +26,10 @@ static class InsertionService
         var ours = Native.GetClipboardSequenceNumber();
 
         if (target == 0) return InsertOutcome.CopiedOnly;
-        Native.SetForegroundWindow(target);
-        // A held shortcut key would turn Ctrl+V into something else.
-        if (!await Until(() => Native.GetForegroundWindow() == target && !InterferingKeys.Any(Native.IsKeyDown)))
-            return InsertOutcome.CopiedOnly;
-        if (!Native.SendCtrlV()) return InsertOutcome.CopiedOnly;
+        if (!await BringForward(target) || !Native.SendCtrlV()) return InsertOutcome.CopiedOnly;
+        // The keys go to whatever has the foreground, so make sure that was still the target.
+        await Task.Delay(Settle);
+        if (Native.GetForegroundWindow() != target) return InsertOutcome.CopiedOnly;
 
         await Task.Delay(PasteTime);
         if (Native.GetClipboardSequenceNumber() == ours) await TryClipboard(() => Restore(previous));
@@ -73,6 +73,23 @@ static class InsertionService
         {
             try { action(); return true; }
             catch (ExternalException) { await Task.Delay(80); }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Activates the target and waits for it to stay active: right after one of our dialogs closes,
+    /// Windows may hand the foreground back to the panel once more.
+    /// </summary>
+    static async Task<bool> BringForward(nint target)
+    {
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            Native.SetForegroundWindow(target);
+            // A held shortcut key would turn Ctrl+V into something else.
+            if (!await Until(() => Native.GetForegroundWindow() == target && !InterferingKeys.Any(Native.IsKeyDown))) return false;
+            await Task.Delay(Settle);
+            if (Native.GetForegroundWindow() == target) return true;
         }
         return false;
     }

@@ -51,6 +51,7 @@ public partial class MainWindow : Window
 
         _toastTimer.Tick += (_, _) => HideToast();
         SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
+        Loaded += (_, _) => SearchBox.Focus();
         Dock();
         RefreshAll();
 
@@ -142,6 +143,7 @@ public partial class MainWindow : Window
         ChangeSettings(_settings with { Language = _settings.Language == ReplyLanguage.Ar ? ReplyLanguage.En : ReplyLanguage.Ar });
         App.ApplyLanguage(_settings.Language);
         (_category, _favoritesOnly) = (null, false);
+        SearchBox.Clear();
         HideToast();
         RefreshAll();
     }
