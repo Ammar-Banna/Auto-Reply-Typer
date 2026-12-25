@@ -20,7 +20,6 @@ public partial class EditorWindow : DialogWindow
         Title = App.Text(isNew ? "AddReply" : "EditReply");
         TitleBox.Text = reply.Title;
         BodyBox.Text = reply.Body;
-        CategoryBox.Text = reply.Category;
         (reply.Language == ReplyLanguage.Ar ? ArabicChip : EnglishChip).IsChecked = true;
         Loaded += (_, _) => TitleBox.Focus();
     }
@@ -30,25 +29,20 @@ public partial class EditorWindow : DialogWindow
         Title = TitleBox.Text.Trim(),
         // Compare and store with \n; the text box works with \r\n.
         Body = BodyBox.Text.ReplaceLineEndings("\n"),
-        Category = CategoryBox.Text.Trim(),
         Language = EnglishChip.IsChecked == true ? ReplyLanguage.En : ReplyLanguage.Ar,
     };
 
     void OnLanguageChanged(object sender, RoutedEventArgs e)
     {
         var language = Current.Language;
-        TitleBox.FlowDirection = BodyBox.FlowDirection = CategoryBox.FlowDirection =
+        TitleBox.FlowDirection = BodyBox.FlowDirection =
             language == ReplyLanguage.Ar ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-
-        Suggestions.Children.Clear();
-        foreach (var category in ReplySearch.Categories(_library.All, language))
-        {
-            var chip = new Button { Content = category, Style = (Style)FindResource("SecondaryButton"), MinHeight = 28, Padding = new(10, 0, 10, 0), Margin = new(0, 0, 6, 6), FontSize = 13 };
-            chip.Click += (_, _) => CategoryBox.Text = category;
-            Suggestions.Children.Add(chip);
-        }
         CheckTitle();
     }
+
+    // Clicking the icon while the help is open first closes the popup; without this the same click would reopen it.
+    void OnHelpOpened(object? sender, EventArgs e) => FieldsHelp.IsHitTestVisible = false;
+    void OnHelpClosed(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => FieldsHelp.IsHitTestVisible = true);
 
     void OnTitleChanged(object sender, TextChangedEventArgs e) => CheckTitle();
 
@@ -62,6 +56,13 @@ public partial class EditorWindow : DialogWindow
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
+        if (e.Key == Key.Escape && FieldsPopup.IsOpen)
+        {
+            // Close the help only, not the whole dialog.
+            FieldsHelp.IsChecked = false;
+            e.Handled = true;
+            return;
+        }
         if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.Control) return;
         e.Handled = true;
         Save();

@@ -4,8 +4,8 @@ namespace AutoReplyTyper.Core.Tests;
 
 public class LibraryTests
 {
-    static Reply R(string title, string body = "body", ReplyLanguage lang = ReplyLanguage.Ar, string category = "", bool fav = false) =>
-        new() { Title = title, Body = body, Language = lang, Category = category, IsFavorite = fav };
+    static Reply R(string title, string body = "body", ReplyLanguage lang = ReplyLanguage.Ar, bool fav = false) =>
+        new() { Title = title, Body = body, Language = lang, IsFavorite = fav };
 
     [Fact]
     public void Two_replies_with_the_same_title_are_both_kept()
@@ -69,12 +69,10 @@ public class LibraryTests
     }
 
     [Fact]
-    public void Filter_by_category_or_favourites()
+    public void Filter_can_show_favourites_only()
     {
-        var all = new[] { R("1", category: "شبكة"), R("2", category: "بريد", fav: true) };
-        Assert.Equal("1", Assert.Single(ReplySearch.Filter(all, new(ReplyLanguage.Ar, Category: "شبكة"))).Title);
+        var all = new[] { R("1"), R("2", fav: true) };
         Assert.Equal("2", Assert.Single(ReplySearch.Filter(all, new(ReplyLanguage.Ar, FavoritesOnly: true))).Title);
-        Assert.Equal(["شبكة", "بريد"], ReplySearch.Categories(all, ReplyLanguage.Ar));
     }
 
     [Theory]

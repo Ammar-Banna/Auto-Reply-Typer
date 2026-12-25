@@ -32,8 +32,6 @@ public partial class MainWindow : Window
     AppSettings _settings;
     GlobalHotKey? _hotKey;
     RemovedReply? _undo;
-    string? _category;
-    bool _favoritesOnly;
     bool _inserting;
 
     public MainWindow(ReplyStore replyStore, SettingsStore settingsStore)
@@ -142,7 +140,7 @@ public partial class MainWindow : Window
     {
         ChangeSettings(_settings with { Language = _settings.Language == ReplyLanguage.Ar ? ReplyLanguage.En : ReplyLanguage.Ar });
         App.ApplyLanguage(_settings.Language);
-        (_category, _favoritesOnly) = (null, false);
+        FavoritesToggle.IsChecked = false;
         SearchBox.Clear();
         HideToast();
         RefreshAll();
@@ -166,45 +164,18 @@ public partial class MainWindow : Window
     void RefreshAll()
     {
         Title = PanelTitle.Text = _settings.Language == ReplyLanguage.Ar ? _settings.TitleAr : _settings.TitleEn;
-        RefreshChips();
         RefreshList();
-    }
-
-    void RefreshChips()
-    {
-        var categories = ReplySearch.Categories(_library.All, _settings.Language);
-        if (_category is not null && !categories.Contains(_category)) _category = null;
-
-        Chips.Children.Clear();
-        AddChip(App.Text("All"), null, false);
-        AddChip(App.Text("Favorites"), null, true);
-        foreach (var category in categories) AddChip(category, category, false);
-
-        void AddChip(string label, string? category, bool favorites)
-        {
-            var chip = new RadioButton
-            {
-                Content = label,
-                Style = (Style)FindResource("Chip"),
-                IsChecked = _category == category && _favoritesOnly == favorites,
-            };
-            chip.Checked += (_, _) =>
-            {
-                (_category, _favoritesOnly) = (category, favorites);
-                RefreshList();
-            };
-            Chips.Children.Add(chip);
-        }
     }
 
     void RefreshList(Guid? select = null)
     {
         var rows = ReplySearch
-            .Filter(_library.All, new(_settings.Language, SearchBox.Text, _category, _favoritesOnly))
+            .Filter(_library.All, new(_settings.Language, SearchBox.Text, FavoritesToggle.IsChecked == true))
             .Select(r => new ReplyRow(r)).ToList();
         List.ItemsSource = rows;
         EmptyMessage.Text = rows.Count > 0 ? ""
-            : App.Text(_library.All.Any(r => r.Language == _settings.Language) ? "EmptySearch" : "EmptyLibrary");
+            : App.Text(_library.All.All(r => r.Language != _settings.Language) ? "EmptyLibrary"
+                : FavoritesToggle.IsChecked == true && SearchBox.Text.Length == 0 ? "EmptyFavorites" : "EmptySearch");
         if (select is { } id) FocusRow(rows.FindIndex(r => r.Reply.Id == id));
     }
 
@@ -266,6 +237,8 @@ public partial class MainWindow : Window
     void OnRowRightClick(object sender, MouseButtonEventArgs e) => OpenMenu(ReplyOf(sender), (UIElement)sender, PlacementMode.MousePoint);
     void OnMore(object sender, RoutedEventArgs e) => OpenMenu(ReplyOf(sender), (UIElement)sender, PlacementMode.Bottom);
 
+    void OnFavoritesOnly(object sender, RoutedEventArgs e) => RefreshList();
+
     void OnToggleFavorite(object sender, RoutedEventArgs e)
     {
         var reply = ReplyOf(sender);
@@ -325,17 +298,20 @@ public partial class MainWindow : Window
 
     void OnAdd(object sender, RoutedEventArgs e) => Add();
 
-    void Add() => OpenEditor(new Reply { Language = _settings.Language, Category = _category ?? "" }, isNew: true);
+    void Add() => OpenEditor(new Reply { Language = _settings.Language }, isNew: true);
     void Edit(Reply reply) => OpenEditor(reply, isNew: false);
 
     void OpenEditor(Reply reply, bool isNew)
     {
         var dialog = new EditorWindow(reply, _library, isNew) { Owner = this };
         if (dialog.ShowDialog() != true) return;
-        if (isNew) _library.Add(dialog.Result);
+        if (isNew)
+        {
+            _library.Add(dialog.Result);
+            FavoritesToggle.IsChecked = false; // otherwise the new reply would seem to vanish
+        }
         else _library.Update(dialog.Result);
         SaveReplies();
-        RefreshChips();
         RefreshList(dialog.Result.Id);
     }
 
@@ -344,7 +320,6 @@ public partial class MainWindow : Window
         var index = List.SelectedIndex;
         _undo = _library.Remove(reply.Id);
         SaveReplies();
-        RefreshChips();
         RefreshList();
         FocusRow(Math.Min(index, List.Items.Count - 1));
         ShowToast(App.Text("Deleted", reply.Title), canUndo: true);
@@ -358,7 +333,6 @@ public partial class MainWindow : Window
         _library.Restore(removed);
         HideToast();
         SaveReplies();
-        RefreshChips();
         RefreshList(removed.Reply.Id);
     }
 

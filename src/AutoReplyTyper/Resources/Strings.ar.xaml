@@ -3,8 +3,6 @@
                     xmlns:s="clr-namespace:System;assembly=System.Runtime">
     <FlowDirection x:Key="Direction">RightToLeft</FlowDirection>
     <s:String x:Key="Search">ابحث في الردود</s:String>
-    <s:String x:Key="All">الكل</s:String>
-    <s:String x:Key="Favorites">المفضلة</s:String>
     <s:String x:Key="AddReply">إضافة رد</s:String>
     <s:String x:Key="EditReply">تعديل الرد</s:String>
     <s:String x:Key="Edit">تعديل</s:String>
@@ -21,7 +19,7 @@
     <s:String x:Key="Minimize">تصغير</s:String>
     <s:String x:Key="Close">إغلاق</s:String>
     <s:String x:Key="EmptyLibrary">لا توجد ردود بعد. أضف أول رد لتستخدمه بضغطة واحدة.</s:String>
-    <s:String x:Key="EmptySearch">لا يوجد رد مطابق. جرّب كلمة أخرى أو تصنيفًا آخر.</s:String>
+    <s:String x:Key="EmptySearch">لا يوجد رد مطابق. جرّب كلمة أخرى.</s:String>
     <s:String x:Key="Inserted">تم إدراج «{0}»</s:String>
     <s:String x:Key="CopiedInstead">تعذر الوصول إلى النافذة. الرد منسوخ، اضغط Ctrl+V في المكان المطلوب.</s:String>
     <s:String x:Key="Copied">تم نسخ الرد</s:String>
@@ -34,9 +32,7 @@
     <s:String x:Key="HotKeyTaken">الاختصار {0} مستخدم في برنامج آخر. اختر غيره من الإعدادات.</s:String>
     <s:String x:Key="ReplyTitle">اسم الرد</s:String>
     <s:String x:Key="ReplyBody">نص الرد</s:String>
-    <s:String x:Key="Category">التصنيف (اختياري)</s:String>
     <s:String x:Key="Language">اللغة</s:String>
-    <s:String x:Key="FieldsHint">اكتب [اسم العميل] داخل النص ليسألك البرنامج عن القيمة قبل الإدراج.</s:String>
     <s:String x:Key="Save">حفظ</s:String>
     <s:String x:Key="Cancel">إلغاء</s:String>
     <s:String x:Key="TitleRequired">اكتب اسمًا للرد.</s:String>
@@ -61,4 +57,13 @@
     <s:String x:Key="ImportResult">أُضيف: {0}، مكرر: {1}، تعذرت قراءته: {2}</s:String>
     <s:String x:Key="ExportDone">تم تصدير كل الردود.</s:String>
     <s:String x:Key="UnexpectedError">حدث خطأ غير متوقع، وحُفظت تفاصيله في error.log داخل مجلد البيانات.</s:String>
+    <s:String x:Key="EmptyFavorites">لا توجد ردود مفضلة بعد. اضغط النجمة بجانب أي رد لتضيفه هنا.</s:String>
+    <s:String x:Key="FavoritesOnly">المفضلة فقط</s:String>
+    <s:String x:Key="FieldsHelp">طريقة إضافة حقل</s:String>
+    <s:String x:Key="FieldsHelpTitle">حقول تتغير كل مرة</s:String>
+    <s:String x:Key="FieldsHelpText">اكتب اسم الحقل بين قوسين مربعين في أي مكان من النص، وسيسألك البرنامج عن قيمته قبل الإدراج.</s:String>
+    <s:String x:Key="FieldsHelpWrite">تكتب</s:String>
+    <s:String x:Key="FieldsHelpGet">فيُدرج</s:String>
+    <s:String x:Key="FieldsHelpExample">السلام عليكم [اسم العميل]، رقم طلبك [رقم الطلب].</s:String>
+    <s:String x:Key="FieldsHelpResult">السلام عليكم سارة، رقم طلبك 1234.</s:String>
 </ResourceDictionary>

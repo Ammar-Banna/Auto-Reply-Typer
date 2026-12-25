@@ -11,7 +11,7 @@ sealed record ReplyDocument
         var seen = new HashSet<Guid> { Guid.Empty };
         return [.. (Replies ?? [])
             .Where(r => !string.IsNullOrWhiteSpace(r?.Title) && !string.IsNullOrWhiteSpace(r.Body))
-            .Select(r => r! with { Category = r.Category ?? "", Id = seen.Add(r.Id) ? r.Id : Guid.NewGuid() })];
+            .Select(r => r! with { Id = seen.Add(r.Id) ? r.Id : Guid.NewGuid() })];
     }
 }
 

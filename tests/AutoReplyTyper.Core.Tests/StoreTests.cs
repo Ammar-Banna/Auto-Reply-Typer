@@ -10,7 +10,7 @@ public sealed class StoreTests : IDisposable
 
     static Reply Sample => new()
     {
-        Title = "رمز", Body = "50% + (a) {b} ~ ^\nسطر 👍", Category = "عام",
+        Title = "رمز", Body = "50% + (a) {b} ~ ^\nسطر 👍",
         Language = ReplyLanguage.Ar, IsFavorite = true,
     };
 
@@ -77,6 +77,15 @@ public sealed class StoreTests : IDisposable
         var changed = new AppSettings { Language = ReplyLanguage.En, Theme = ThemeChoice.Dark, Side = DockSide.Left, TitleAr = "أنا" };
         store.Save(changed);
         Assert.Equal(changed, store.Load().Value);
+    }
+
+    [Fact]
+    public void Old_default_titles_are_replaced_but_custom_ones_stay()
+    {
+        var store = new SettingsStore(_dir);
+        store.Save(new AppSettings { TitleAr = "فريق الدعم الفني", TitleEn = "My replies" });
+        var loaded = store.Load().Value;
+        Assert.Equal(("الردود السريعة", "My replies"), (loaded.TitleAr, loaded.TitleEn));
     }
 
     [Fact]
