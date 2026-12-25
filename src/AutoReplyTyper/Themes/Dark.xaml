@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#1B1615" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#272120" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#372B28" />
+    <SolidColorBrush x:Key="LineBrush" Color="#443936" />
+    <SolidColorBrush x:Key="ControlBrush" Color="#8E807A" />
+    <SolidColorBrush x:Key="TextBrush" Color="#F5EEEB" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#BBAAA3" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#F0C68C" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#A03D2A" />
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#B34A35" />
+    <SolidColorBrush x:Key="OnPrimaryBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="HeaderBrush" Color="#6E2517" />
+    <SolidColorBrush x:Key="HeaderHoverBrush" Color="#853220" />
+    <SolidColorBrush x:Key="HeaderSweepBrush" Color="#D9A860" />
+    <SolidColorBrush x:Key="StarBrush" Color="#F0C68C" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFB4AB" />
+    <SolidColorBrush x:Key="ToastBrush" Color="#F5EEEB" />
+    <SolidColorBrush x:Key="OnToastBrush" Color="#251917" />
+    <SolidColorBrush x:Key="ToastActionBrush" Color="#8C3120" />
+</ResourceDictionary>
