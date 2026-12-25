@@ -23,9 +23,11 @@
 
 ## التشغيل
 
-ضع `AutoReplyTyper.exe` في أي مجلد وشغّله. لا يحتاج إلى تثبيت، ويعمل على ويندوز 10 و11 (‏64 بت).
+**[حمّل آخر إصدار](https://github.com/Ammar-Banna/Auto-Reply-Typer/releases/latest)**، ثم ضع `AutoReplyTyper.exe` في أي مجلد وشغّله. لا يحتاج إلى تثبيت، ويعمل على ويندوز 10 و11 (‏64 بت).
 
 **لديك النسخة القديمة؟** ضع الملف الجديد بجانب مجلد `data` القديم قبل أول تشغيل، وستُستورد ردودك تلقائيًا. ويمكنك لاحقًا استيراد ملفات XML من الإعدادات.
+
+قد يحذرك ويندوز عند أول تشغيل لأن الملف غير موقّع رقميًا: اختر «مزيد من المعلومات» ثم «تشغيل على أي حال».
 
 ## الاختصارات
 
@@ -53,7 +55,7 @@ A Windows side panel that inserts ready-made Arabic and English replies into any
 Replies are pasted whole, so symbols and line breaks arrive intact, nothing is sent for you, and your
 clipboard is restored afterwards. Your data stays in `%APPDATA%\AutoReplyTyper`.
 
-To move from version 1, put the new `AutoReplyTyper.exe` beside the old `data` folder before the first run.
+**[Download the latest release](https://github.com/Ammar-Banna/Auto-Reply-Typer/releases/latest)**. To move from version 1, put the new `AutoReplyTyper.exe` beside the old `data` folder before the first run.
 
 ### Development
 
