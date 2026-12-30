@@ -1,6 +1,10 @@
 # Auto Reply Typer 2: design
 
-**Status:** approved in conversation, 2026-12-25 (single-user edition).
+**Status:** approved in conversation, 2026-12-25 (single-user edition). This is the design of 2.0; later changes:
+- **2.1:** categories were replaced by a favourites filter, the panel became 20% narrower, and the default
+  titles are now neutral.
+- **2.2:** every clipboard format is restored, not only the common ones, and kept out of the clipboard history.
+  A bad value in the replies file costs that value only. Files that cannot be opened stop the start.
 
 ## Why
 The owner answers the same support questions all day, in Arabic and English. The PowerShell

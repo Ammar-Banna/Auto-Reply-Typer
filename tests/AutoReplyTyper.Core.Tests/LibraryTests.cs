@@ -81,6 +81,10 @@ public class LibraryTests
     [InlineData("المرور كلمة", "إعادة كلمة المرور")]
     [InlineData("مستشفي", "مستشفى")]
     [InlineData("VPN", "مشكلة vpn")]
+    [InlineData("123", "طلب ١٢٣")]
+    [InlineData("١٢٣", "طلب 123")]
+    [InlineData("علي", "علی")]
+    [InlineData("طلب", "طلب \ud83d")]
     public void Search_ignores_spelling_variants_and_word_order(string query, string title) =>
         Assert.Single(ReplySearch.Filter([R(title)], new(ReplyLanguage.Ar, query)));
 

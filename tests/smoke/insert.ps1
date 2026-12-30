@@ -1,5 +1,6 @@
 # End-to-end check on real Windows: start the app beside another window, press Enter in the
-# search box, and expect the first reply in that window and the old clipboard content restored.
+# search box, and expect the first reply in that window and the old clipboard content restored,
+# including formats that belong to one program and the mark Explorer leaves on a file that was cut.
 # Uses a throwaway data folder, so running it locally does not touch your replies.
 param([Parameter(Mandatory)][string]$Exe)
 $ErrorActionPreference = 'Stop'
@@ -19,7 +20,12 @@ $arabic = -join [char[]](0x0633, 0x0637, 0x0631)
 $expected = "50% + (a) {b} ~ ^ [1]`r`n$arabic $([char]::ConvertFromUtf32(0x1F44D))`r`n`tEND"
 $json = @{ replies = @(@{ title = 'T'; body = $expected; language = 'Ar' }) } | ConvertTo-Json -Depth 5
 [IO.File]::WriteAllText("$data\replies.json", $json)
-[System.Windows.Forms.Clipboard]::SetText('before')
+$before = New-Object System.Windows.Forms.DataObject
+$before.SetText('before')
+foreach ($format in 'Preferred DropEffect', 'Smoke.Private') {
+    $before.SetData($format, (New-Object IO.MemoryStream (, [byte[]](2, 0, 0, 0))))
+}
+[System.Windows.Forms.Clipboard]::SetDataObject($before, $true)
 
 $out = "$work\out.txt"
 $target = Start-Process powershell -PassThru -ArgumentList '-NoProfile', '-Sta', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\target.ps1`"", '-Out', "`"$out`""
@@ -50,8 +56,14 @@ try {
     if (-not (Test-Path $out)) { Fail 'Nothing was inserted.' }
     $actual = [IO.File]::ReadAllText($out)
     if ($actual -cne $expected) { Fail "The inserted text differs: $($actual | ConvertTo-Json)" }
-    $clipboard = [System.Windows.Forms.Clipboard]::GetText()
-    if ($clipboard -cne 'before') { Fail "The clipboard was not restored: '$clipboard'" }
+    $null = WaitFor { [System.Windows.Forms.Clipboard]::GetText() -ceq 'before' } 5
+    $clipboard = [System.Windows.Forms.Clipboard]::GetDataObject()
+    if ($clipboard.GetData('UnicodeText') -cne 'before') { Fail "The clipboard was not restored: '$($clipboard.GetData('UnicodeText'))'" }
+    foreach ($format in 'Preferred DropEffect', 'Smoke.Private') {
+        $data = $clipboard.GetData($format)
+        if (-not $data -or $data.ReadByte() -ne 2) { Fail "The clipboard lost '$format'." }
+    }
+    if (-not $clipboard.GetDataPresent('ExcludeClipboardContentFromMonitorProcessing')) { Fail 'The restored content would enter the clipboard history.' }
     Write-Host 'Inserted exactly, clipboard restored.'
 }
 finally {

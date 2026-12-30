@@ -4,9 +4,10 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- App.xaml.cs replaces the first two by index when the language or theme changes. -->
+                <!-- App.xaml.cs replaces the first two when the language or theme changes; keep them in this order. -->
                 <ResourceDictionary Source="Resources/Strings.ar.xaml" />
                 <ResourceDictionary Source="Themes/Light.xaml" />
+                <ResourceDictionary Source="Themes/Icons.xaml" />
                 <ResourceDictionary Source="Themes/Controls.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

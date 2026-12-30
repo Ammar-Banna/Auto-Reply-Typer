@@ -1,5 +1,3 @@
-using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
 
 namespace AutoReplyTyper.Services;
@@ -12,69 +10,55 @@ enum InsertOutcome { Inserted, CopiedOnly, ClipboardBusy }
 /// </summary>
 static class InsertionService
 {
-    static readonly TimeSpan PasteTime = TimeSpan.FromMilliseconds(700);
-    static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(80);
-    static readonly string[] KeptFormats =
-        [DataFormats.UnicodeText, DataFormats.Html, DataFormats.Rtf, DataFormats.FileDrop, DataFormats.Bitmap];
+    /// <summary>How long the target gets to read the clipboard. Too short, and a slow program pastes the previous content.</summary>
+    static readonly TimeSpan PasteTime = TimeSpan.FromMilliseconds(1500);
+    static readonly TimeSpan SettleTime = TimeSpan.FromMilliseconds(80);
+
     static readonly ushort[] InterferingKeys =
         [Native.VK_CONTROL, Native.VK_SHIFT, Native.VK_MENU, Native.VK_LWIN, Native.VK_RWIN, Native.VK_RETURN];
 
+    // What to put back, and the clipboard number that means our reply is still waiting to be replaced by it.
+    static DataObject? _previous;
+    static uint _pendingReply;
+
     public static async Task<InsertOutcome> InsertAsync(nint target, string text)
     {
-        var previous = Snapshot();
-        if (!await CopyAsync(text)) return InsertOutcome.ClipboardBusy;
-        var ours = Native.GetClipboardSequenceNumber();
+        // Right after another insertion the clipboard still holds that reply; keep what was there before it.
+        if (Native.GetClipboardSequenceNumber() != _pendingReply)
+            _previous = await ClipboardService.SnapshotAsync();
 
-        if (target == 0) return InsertOutcome.CopiedOnly;
-        if (!await BringForward(target) || !Native.SendCtrlV()) return InsertOutcome.CopiedOnly;
-        // The keys go to whatever has the foreground, so make sure that was still the target.
-        await Task.Delay(Settle);
-        if (Native.GetForegroundWindow() != target) return InsertOutcome.CopiedOnly;
+        if (!await ClipboardService.CopyAsync(text)) return InsertOutcome.ClipboardBusy;
+        var reply = Native.GetClipboardSequenceNumber();
 
-        await Task.Delay(PasteTime);
-        if (Native.GetClipboardSequenceNumber() == ours) await TryClipboard(() => Restore(previous));
+        if (!await PasteInto(target))
+        {
+            _previous = null; // the reply stays on the clipboard for the user to paste
+            return InsertOutcome.CopiedOnly;
+        }
+
+        _pendingReply = reply;
+        _ = RestoreLater(reply);
         return InsertOutcome.Inserted;
     }
 
-    public static Task<bool> CopyAsync(string text)
+    static async Task RestoreLater(uint reply)
     {
-        var data = new DataObject();
-        data.SetText(text.ReplaceLineEndings("\r\n"), TextDataFormat.UnicodeText);
-        // Replies would otherwise flood the Win+V history and sync to other devices.
-        data.SetData("ExcludeClipboardContentFromMonitorProcessing", new MemoryStream(new byte[4]));
-        return TryClipboard(() => Clipboard.SetDataObject(data, copy: true));
+        await Task.Delay(PasteTime);
+        // Someone copied something else, or a newer insertion took over.
+        if (Native.GetClipboardSequenceNumber() != reply) return;
+        var previous = _previous;
+        (_previous, _pendingReply) = (null, 0);
+        await ClipboardService.RestoreAsync(previous);
     }
 
-    static DataObject? Snapshot()
+    static async Task<bool> PasteInto(nint target)
     {
-        try
-        {
-            var current = Clipboard.GetDataObject();
-            if (current is null) return null;
-            var copy = new DataObject();
-            foreach (var format in KeptFormats)
-                if (current.GetDataPresent(format, false) && current.GetData(format, false) is { } value)
-                    copy.SetData(format, value);
-            return copy;
-        }
-        catch (Exception e) when (e is ExternalException or OutOfMemoryException) { return null; }
-    }
+        if (target == 0 || !Native.AcceptsOurKeys(target)) return false;
+        if (!await BringForward(target) || !Native.SendCtrlV()) return false;
 
-    static void Restore(DataObject? previous)
-    {
-        if (previous?.GetFormats(false).Length > 0) Clipboard.SetDataObject(previous, copy: true);
-        else Clipboard.Clear();
-    }
-
-    /// <summary>Another program may hold the clipboard for a moment, so try for about half a second.</summary>
-    static async Task<bool> TryClipboard(Action action)
-    {
-        for (var attempt = 0; attempt < 6; attempt++)
-        {
-            try { action(); return true; }
-            catch (ExternalException) { await Task.Delay(80); }
-        }
-        return false;
+        // The keys go to whatever has the foreground, so make sure that was still the target.
+        await Task.Delay(SettleTime);
+        return Native.GetForegroundWindow() == target;
     }
 
     /// <summary>
@@ -88,7 +72,7 @@ static class InsertionService
             Native.SetForegroundWindow(target);
             // A held shortcut key would turn Ctrl+V into something else.
             if (!await Until(() => Native.GetForegroundWindow() == target && !InterferingKeys.Any(Native.IsKeyDown))) return false;
-            await Task.Delay(Settle);
+            await Task.Delay(SettleTime);
             if (Native.GetForegroundWindow() == target) return true;
         }
         return false;

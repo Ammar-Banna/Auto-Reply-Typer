@@ -10,6 +10,15 @@ public class TemplateFieldsTests
             TemplateFields.Extract("From [Start Date] to [اسم العميل], again [Start Date]"));
 
     [Theory]
+    [InlineData("مرحبا و[اسم العميل]")]
+    [InlineData("رسالة لـ[اسم العميل]")]
+    [InlineData("مرحبًا[اسم العميل]")]
+    [InlineData("([اسم العميل])")]
+    public void Finds_a_field_joined_to_an_arabic_prefix(string text) =>
+        Assert.Equal(["اسم العميل"], TemplateFields.Extract(text));
+
+    [Theory]
+    [InlineData("items[index]")]
     [InlineData("see [1] and [ ] and []")]
     [InlineData("array[0] = {x}")]
     [InlineData("[broken\nacross lines]")]

@@ -6,7 +6,8 @@ public enum HotKeyChoice { CtrlAltSpace, CtrlShiftSpace, CtrlAltR, None }
 
 public sealed record AppSettings
 {
-    const string DefaultTitleAr = "الردود السريعة", DefaultTitleEn = "Quick Replies";
+    internal const string DefaultTitleAr = "الردود السريعة";
+    internal const string DefaultTitleEn = "Quick Replies";
 
     public ReplyLanguage Language { get; init; } = ReplyLanguage.Ar;
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
@@ -15,23 +16,9 @@ public sealed record AppSettings
     public string TitleAr { get; init; } = DefaultTitleAr;
     public string TitleEn { get; init; } = DefaultTitleEn;
 
-    /// <summary>Version 2.0 saved its default titles to disk; replace them unless the user chose their own.</summary>
-    internal AppSettings WithoutOldTitles() => this with
-    {
-        TitleAr = TitleAr == "فريق الدعم الفني" ? DefaultTitleAr : TitleAr,
-        TitleEn = TitleEn == "UHB Support Team" ? DefaultTitleEn : TitleEn,
-    };
-}
+    /// <summary>The panel title in the current language.</summary>
+    public string Title => Language == ReplyLanguage.Ar ? TitleAr : TitleEn;
 
-public sealed class SettingsStore(string directory)
-{
-    readonly JsonFile<AppSettings> _file = new(Path.Combine(directory, "settings.json"));
-
-    public LoadResult<AppSettings> Load()
-    {
-        var loaded = _file.Load();
-        return loaded with { Value = loaded.Value.WithoutOldTitles() };
-    }
-
-    public void Save(AppSettings settings) => _file.Save(settings);
+    public AppSettings WithTitle(string title) =>
+        Language == ReplyLanguage.Ar ? this with { TitleAr = title } : this with { TitleEn = title };
 }

@@ -24,9 +24,10 @@ sealed class JsonFile<T>(string path) where T : class, new()
     {
         WriteIndented = true,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, // keep Arabic readable in the file
-        Converters = { new JsonStringEnumConverter() },
+        Converters = { new ReplyJsonConverter(), new JsonStringEnumConverter() },
     };
 
+    public bool Exists => File.Exists(path);
     string BackupPath => path + ".bak";
 
     public static T Read(string file) =>
@@ -38,25 +39,26 @@ sealed class JsonFile<T>(string path) where T : class, new()
     /// <summary>Writes the file without leaving a backup beside it.</summary>
     public void Export(T value) => File.WriteAllText(path, JsonSerializer.Serialize(value, Options));
 
+    /// <summary>Damage is reported in the status. A file that cannot be opened throws, because its content may be fine.</summary>
     public LoadResult<T> Load()
     {
-        var existed = File.Exists(path);
-        if (existed)
+        var damaged = false;
+        if (File.Exists(path))
         {
-            try { return new(Read(path), LoadStatus.Ok); }
-            catch (JsonException) { SetAside(); }
+            if (TryRead(path) is { } value) return new(value, LoadStatus.Ok);
+            damaged = true;
+            SetAside();
         }
         if (File.Exists(BackupPath))
         {
-            try
+            if (TryRead(BackupPath) is { } value)
             {
-                var value = Read(BackupPath);
                 File.Copy(BackupPath, path);
                 return new(value, LoadStatus.RecoveredFromBackup);
             }
-            catch (JsonException) { existed = true; }
+            damaged = true;
         }
-        return new(new T(), existed ? LoadStatus.Lost : LoadStatus.Missing);
+        return new(new T(), damaged ? LoadStatus.Lost : LoadStatus.Missing);
     }
 
     public void Save(T value)
@@ -68,14 +70,35 @@ sealed class JsonFile<T>(string path) where T : class, new()
             JsonSerializer.Serialize(stream, value, Options);
             stream.Flush(flushToDisk: true);
         }
-        if (File.Exists(path)) File.Move(path, BackupPath, overwrite: true);
-        File.Move(temp, path); // a crash between the two moves is covered by loading the backup
+        // A crash between the two moves is covered by loading the backup.
+        if (File.Exists(path)) Patiently(() => File.Move(path, BackupPath, overwrite: true));
+        Patiently(() => File.Move(temp, path));
+    }
+
+    /// <summary>Null when the content is damaged.</summary>
+    static T? TryRead(string file)
+    {
+        T? value = null;
+        try { Patiently(() => value = Read(file)); }
+        catch (JsonException) { }
+        return value;
+    }
+
+    /// <summary>Virus scanners and sync tools hold a new file for a moment, so try for about half a second.</summary>
+    static void Patiently(Action action)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try { action(); return; }
+            catch (IOException) when (attempt < 6) { Thread.Sleep(100); }
+        }
     }
 
     void SetAside()
     {
-        var target = $"{path}.damaged-{DateTime.Now:yyyyMMdd-HHmmss}";
-        for (var n = 2; File.Exists(target); n++) target = $"{path}.damaged-{DateTime.Now:yyyyMMdd-HHmmss}-{n}";
+        var name = $"{path}.damaged-{DateTime.Now:yyyyMMdd-HHmmss}";
+        var target = name;
+        for (var n = 2; File.Exists(target); n++) target = $"{name}-{n}";
         File.Move(path, target);
     }
 }
