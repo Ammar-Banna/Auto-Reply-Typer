@@ -73,19 +73,65 @@ public sealed class StoreTests : IDisposable
     public void Settings_round_trip_and_fall_back_to_defaults()
     {
         var store = new SettingsStore(_dir);
-        Assert.Equal(new AppSettings(), store.Load().Value);
+        Assert.Equal(new AppSettings(), store.Load());
         var changed = new AppSettings { Language = ReplyLanguage.En, Theme = ThemeChoice.Dark, Side = DockSide.Left, TitleAr = "أنا" };
         store.Save(changed);
-        Assert.Equal(changed, store.Load().Value);
+        Assert.Equal(changed, store.Load());
     }
 
     [Fact]
     public void Old_default_titles_are_replaced_but_custom_ones_stay()
     {
-        var store = new SettingsStore(_dir);
-        store.Save(new AppSettings { TitleAr = "فريق الدعم الفني", TitleEn = "My replies" });
-        var loaded = store.Load().Value;
+        File.WriteAllText(Path.Combine(_dir, "settings.json"), """{"titleAr":"فريق الدعم الفني","titleEn":"My replies"}""");
+        var loaded = new SettingsStore(_dir).Load();
         Assert.Equal(("الردود السريعة", "My replies"), (loaded.TitleAr, loaded.TitleEn));
+    }
+
+    [Fact]
+    public void An_old_default_title_chosen_again_is_kept()
+    {
+        var store = new SettingsStore(_dir);
+        store.Save(new AppSettings { TitleAr = "فريق الدعم الفني" });
+        Assert.Equal("فريق الدعم الفني", store.Load().TitleAr);
+    }
+
+    [Fact]
+    public void A_missing_title_falls_back_to_the_default()
+    {
+        File.WriteAllText(Path.Combine(_dir, "settings.json"), """{"titleAr":null,"titleEn":" "}""");
+        Assert.Equal(new AppSettings(), new SettingsStore(_dir).Load());
+    }
+
+    [Fact]
+    public void One_bad_value_does_not_cost_the_other_replies()
+    {
+        File.WriteAllText(RepliesPath, """
+            {"replies":[{"title":"a","body":"1"},{"id":"x","title":" b ","body":"2","language":"Fr","isFavorite":"yes"},{"title":5,"body":"3"},7]}
+            """);
+        var loaded = new ReplyStore(_dir).Load();
+        Assert.Equal(LoadStatus.Ok, loaded.Status);
+        Assert.Equal(["a", "b"], loaded.Value.Select(r => r.Title));
+    }
+
+    [Fact]
+    public async Task A_file_locked_for_a_moment_is_still_read()
+    {
+        var store = new ReplyStore(_dir);
+        store.Save([Sample]);
+        var locked = new FileStream(RepliesPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var release = Task.Delay(200).ContinueWith(_ => locked.Dispose());
+        Assert.Single(store.Load().Value);
+        await release;
+    }
+
+    [Fact]
+    public void A_file_that_stays_locked_is_not_mistaken_for_damage()
+    {
+        var store = new ReplyStore(_dir);
+        store.Save([Sample]);
+        using (new FileStream(RepliesPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Assert.Throws<IOException>(() => store.Load());
+        Assert.Single(store.Load().Value);
     }
 
     [Fact]
@@ -110,9 +156,11 @@ public sealed class StoreTests : IDisposable
         var en = Directory.CreateDirectory(Path.Combine(_dir, "text", "EN")).FullName;
         File.WriteAllText(Path.Combine(en, "mine.xml"), "<Button><DisplayName>Mine</DisplayName><Tag>t</Tag></Button>");
         var first = StarterReplies.ForFirstRun(Path.Combine(_dir, "text"));
-        Assert.Equal("Mine", Assert.Single(first, r => r.Language == ReplyLanguage.En).Title);
-        Assert.Contains(first, r => r.Language == ReplyLanguage.Ar);
-        var clean = StarterReplies.ForFirstRun(Path.Combine(_dir, "nothing"));
+        Assert.Equal("Mine", Assert.Single(first.Replies, r => r.Language == ReplyLanguage.En).Title);
+        Assert.Contains(first.Replies, r => r.Language == ReplyLanguage.Ar);
+        File.WriteAllText(Path.Combine(en, "bad.xml"), "<Button>");
+        Assert.Equal(1, StarterReplies.ForFirstRun(Path.Combine(_dir, "text")).Failed);
+        var clean = StarterReplies.ForFirstRun(Path.Combine(_dir, "nothing")).Replies;
         Assert.Contains(clean, r => r.Title == "Leave Request");
         Assert.Equal(clean.Count, clean.Select(r => r.Id).Distinct().Count());
     }
@@ -125,5 +173,28 @@ public sealed class StoreTests : IDisposable
         var result = ReplyFile.Import([path, Path.Combine(_dir, "missing.json")]);
         Assert.Equal(1, result.Failed);
         Assert.Equal(Sample.Body, Assert.Single(result.Replies).Body);
+    }
+
+    [Theory]
+    [InlineData("""{"name":"something else"}""")]
+    [InlineData("""[{"title":"a","body":"b"}]""")]
+    [InlineData("""{"replies":[{"title":"\ud83d","body":"b"}]}""")]
+    public void A_file_that_is_not_an_export_is_reported(string content)
+    {
+        var path = Path.Combine(_dir, "other.json");
+        File.WriteAllText(path, content);
+        Assert.Equal(1, ReplyFile.Import([path]).Failed);
+    }
+
+    [Fact]
+    public void Old_replies_are_read_from_any_folder_name_and_never_pull_in_other_files()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_dir, "a%41 #b")).FullName;
+        File.WriteAllText(Path.Combine(_dir, "secret.txt"), "SECRET");
+        var path = Path.Combine(folder, "a.xml");
+        File.WriteAllText(path, $"""<!DOCTYPE b [<!ENTITY e SYSTEM "{new Uri(Path.Combine(_dir, "secret.txt"))}">]><Button><Tag>x&e;y</Tag></Button>""");
+        Assert.DoesNotContain(ReplyFile.Import([path]).Replies, r => r.Body.Contains("SECRET"));
+        File.WriteAllText(path, "<Button><Tag>x</Tag></Button>");
+        Assert.Single(ReplyFile.Import([path]).Replies);
     }
 }

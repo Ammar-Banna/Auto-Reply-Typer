@@ -57,13 +57,13 @@
     },
     {
       "title": "Follow-up Email",
-      "body": "Dear,\n\nI hope you're doing well.\nI wanted to follow up regarding my previous message and check if there are any updates.\nLooking forward to your response.\n\nBest regards,\nAmmar",
+      "body": "Dear,\n\nI hope you're doing well.\nI wanted to follow up regarding my previous message and check if there are any updates.\nLooking forward to your response.\n\nBest regards,",
       "language": "En",
       "isFavorite": false
     },
     {
       "title": "Leave Request",
-      "body": "Dear,\n\nI would like to request leave starting from [Start Date] to [End Date].\nPlease let me know if any arrangements are needed during my absence.\n\nBest regards,\nAmmar",
+      "body": "Dear,\n\nI would like to request leave starting from [Start Date] to [End Date].\nPlease let me know if any arrangements are needed during my absence.\n\nBest regards,",
       "language": "En",
       "isFavorite": false
     }

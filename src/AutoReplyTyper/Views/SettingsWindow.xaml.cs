@@ -8,28 +8,37 @@ using Microsoft.Win32;
 
 namespace AutoReplyTyper.Views;
 
+/// <summary>Settings take effect on Save. An import takes effect at once.</summary>
 public partial class SettingsWindow : DialogWindow
 {
     readonly ReplyLibrary _library;
     readonly Action _saveLibrary;
 
+    /// <summary>The settings as chosen. Only meaningful when the dialog returned true.</summary>
     public AppSettings Result { get; private set; }
 
     public SettingsWindow(AppSettings settings, ReplyLibrary library, Action saveLibrary)
     {
         (Result, _library, _saveLibrary) = (settings, library, saveLibrary);
         InitializeComponent();
-        TitleBox.Text = settings.Language == ReplyLanguage.Ar ? settings.TitleAr : settings.TitleEn;
-        AddChoices(Themes, settings.Theme, t => App.Text("Theme" + t), t => Result = Result with { Theme = t });
-        AddChoices(HotKeys, settings.HotKey, GlobalHotKey.Label, k => Result = Result with { HotKey = k });
+        TitleBox.Text = settings.Title;
+        AddChoices(Themes, settings.Theme, theme => App.Text("Theme" + theme), theme => Result = Result with { Theme = theme });
+        AddChoices(HotKeys, settings.HotKey, GlobalHotKey.Label, hotKey => Result = Result with { HotKey = hotKey });
         Loaded += (_, _) => TitleBox.Focus();
     }
 
+    /// <summary>Adds one chip for each value of the enum.</summary>
     void AddChoices<T>(Panel panel, T current, Func<T, string> label, Action<T> choose) where T : struct, Enum
     {
         foreach (var value in Enum.GetValues<T>())
         {
-            var chip = new RadioButton { Content = label(value), GroupName = typeof(T).Name, Style = (Style)FindResource("Chip"), IsChecked = value.Equals(current) };
+            var chip = new RadioButton
+            {
+                Style = (Style)FindResource("Chip"),
+                GroupName = typeof(T).Name,
+                Content = label(value),
+                IsChecked = value.Equals(current),
+            };
             chip.Checked += (_, _) => choose(value);
             panel.Children.Add(chip);
         }
@@ -37,15 +46,17 @@ public partial class SettingsWindow : DialogWindow
 
     void OnSave(object sender, RoutedEventArgs e)
     {
-        if (TitleBox.Text.Trim() is { Length: > 0 } title)
-            Result = Result.Language == ReplyLanguage.Ar ? Result with { TitleAr = title } : Result with { TitleEn = title };
+        if (TitleBox.Text.Trim() is { Length: > 0 } title) Result = Result.WithTitle(title);
         DialogResult = true;
     }
+
+    // Saved replies -----------------------------------------------------------------------------
 
     void OnImport(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog { Multiselect = true, Filter = "JSON, XML|*.json;*.xml" };
         if (dialog.ShowDialog(this) != true) return;
+
         var imported = ReplyFile.Import(dialog.FileNames);
         var merged = _library.Merge(imported.Replies);
         if (merged.Added > 0) _saveLibrary();
@@ -67,6 +78,9 @@ public partial class SettingsWindow : DialogWindow
         }
     }
 
-    void OnOpenFolder(object sender, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo(App.DataFolder) { UseShellExecute = true });
+    void OnOpenFolder(object sender, RoutedEventArgs e)
+    {
+        if (Directory.Exists(App.DataFolder))
+            Process.Start(new ProcessStartInfo(App.DataFolder) { UseShellExecute = true });
+    }
 }

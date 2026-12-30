@@ -1,48 +1,80 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:s="clr-namespace:System;assembly=System.Runtime">
+    <!-- General -->
     <FlowDirection x:Key="Direction">LeftToRight</FlowDirection>
-    <s:String x:Key="Search">Search replies</s:String>
-    <s:String x:Key="AddReply">Add reply</s:String>
-    <s:String x:Key="EditReply">Edit reply</s:String>
-    <s:String x:Key="Edit">Edit</s:String>
-    <s:String x:Key="Copy">Copy text</s:String>
-    <s:String x:Key="Delete">Delete</s:String>
-    <s:String x:Key="MoveUp">Move up</s:String>
-    <s:String x:Key="MoveDown">Move down</s:String>
-    <s:String x:Key="ToggleFavorite">Toggle favourite</s:String>
-    <s:String x:Key="More">Options</s:String>
-    <s:String x:Key="SwitchLanguage">Switch to Arabic</s:String>
-    <s:String x:Key="OtherLanguage">ع</s:String>
-    <s:String x:Key="SwitchSide">Move panel to the other side</s:String>
     <s:String x:Key="Settings">Settings</s:String>
     <s:String x:Key="Minimize">Minimise</s:String>
     <s:String x:Key="Close">Close</s:String>
+    <s:String x:Key="Save">Save</s:String>
+    <s:String x:Key="Cancel">Cancel</s:String>
+    <s:String x:Key="Undo">Undo</s:String>
+
+    <!-- Panel -->
+    <s:String x:Key="Search">Search replies</s:String>
+    <s:String x:Key="AddReply">Add reply</s:String>
+    <s:String x:Key="SwitchLanguage">Switch to Arabic</s:String>
+    <s:String x:Key="OtherLanguage">ع</s:String>
+    <s:String x:Key="SwitchSide">Move panel to the other side</s:String>
+    <s:String x:Key="FavoritesOnly">Favourites only</s:String>
     <s:String x:Key="EmptyLibrary">No replies yet. Add your first one to use it with a single click.</s:String>
+    <s:String x:Key="EmptyFavorites">No favourites yet. Press the star beside a reply to add it here.</s:String>
     <s:String x:Key="EmptySearch">No matching reply. Try another word.</s:String>
+
+    <!-- Reply options -->
+    <s:String x:Key="More">Options</s:String>
+    <s:String x:Key="Edit">Edit</s:String>
+    <s:String x:Key="Copy">Copy text</s:String>
+    <s:String x:Key="AddFavorite">Add to favourites</s:String>
+    <s:String x:Key="RemoveFavorite">Remove from favourites</s:String>
+    <s:String x:Key="MoveUp">Move up</s:String>
+    <s:String x:Key="MoveDown">Move down</s:String>
+    <s:String x:Key="Delete">Delete</s:String>
+
+    <!-- Short messages -->
     <s:String x:Key="Inserted">Inserted “{0}”</s:String>
     <s:String x:Key="CopiedInstead">Could not reach the window. The reply is copied: press Ctrl+V where you need it.</s:String>
     <s:String x:Key="Copied">Reply copied</s:String>
     <s:String x:Key="ClipboardBusy">Another program is using the clipboard. Try again.</s:String>
     <s:String x:Key="Deleted">Deleted “{0}”</s:String>
-    <s:String x:Key="Undo">Undo</s:String>
-    <s:String x:Key="SaveFailed">Could not save the change to disk: {0}</s:String>
+    <s:String x:Key="SavedInOtherLanguage">Saved with the Arabic replies.</s:String>
+    <s:String x:Key="HotKeyTaken">The shortcut {0} is used by another program. Choose another in Settings.</s:String>
+
+    <!-- Problems -->
+    <s:String x:Key="OpenFailed" xml:space="preserve">Could not open the replies files. Another program may be using them. Nothing in them was changed, so try starting again in a moment.&#10;&#10;{0}</s:String>
+    <s:String x:Key="AlreadyRunning">The program is already running as administrator. Use that copy, or close it and start again.</s:String>
+    <s:String x:Key="OldRepliesFailed">{0} of the old reply files could not be read. The rest were imported. Your old files were not changed.</s:String>
     <s:String x:Key="Recovered">The replies file was damaged. The last backup was restored.</s:String>
     <s:String x:Key="Lost">The replies file is damaged and has no backup. The damaged file was kept in the data folder.</s:String>
-    <s:String x:Key="HotKeyTaken">The shortcut {0} is used by another program. Choose another in Settings.</s:String>
+    <s:String x:Key="SaveFailed">Could not save the change to disk: {0}</s:String>
+    <s:String x:Key="UnexpectedError">Something unexpected went wrong. Details are in error.log in the data folder.</s:String>
+
+    <!-- Reply editor -->
+    <s:String x:Key="EditReply">Edit reply</s:String>
     <s:String x:Key="ReplyTitle">Name</s:String>
     <s:String x:Key="ReplyBody">Text</s:String>
     <s:String x:Key="Language">Language</s:String>
-    <s:String x:Key="Save">Save</s:String>
-    <s:String x:Key="Cancel">Cancel</s:String>
     <s:String x:Key="TitleRequired">Enter a name for the reply.</s:String>
     <s:String x:Key="BodyRequired">Enter the reply text.</s:String>
     <s:String x:Key="TitleExists">Another reply has this name. You can still save, but a different name is easier to spot.</s:String>
     <s:String x:Key="DiscardChanges">You have unsaved changes. Discard them?</s:String>
+
+    <!-- Help on fields -->
+    <s:String x:Key="FieldsHelp">How to add a field</s:String>
+    <s:String x:Key="FieldsHelpTitle">Fields that change every time</s:String>
+    <s:String x:Key="FieldsHelpText">Write a field name in square brackets anywhere in the text, and you will be asked for its value before inserting. The name starts with a letter and has at most 60 characters.</s:String>
+    <s:String x:Key="FieldsHelpWrite">You write</s:String>
+    <s:String x:Key="FieldsHelpExample">Hello [Customer name], your request number is [Request number].</s:String>
+    <s:String x:Key="FieldsHelpGet">It inserts</s:String>
+    <s:String x:Key="FieldsHelpResult">Hello Sara, your request number is 1234.</s:String>
+
+    <!-- Filling in fields -->
     <s:String x:Key="FillFields">Fill in the details</s:String>
-    <s:String x:Key="Insert">Insert</s:String>
-    <s:String x:Key="Preview">Preview</s:String>
     <s:String x:Key="FieldsBlankHint">A field left blank stays as written in the text.</s:String>
+    <s:String x:Key="Preview">Preview</s:String>
+    <s:String x:Key="Insert">Insert</s:String>
+
+    <!-- Settings -->
     <s:String x:Key="PanelTitle">Panel title</s:String>
     <s:String x:Key="Theme">Appearance</s:String>
     <s:String x:Key="ThemeSystem">System</s:String>
@@ -56,14 +88,4 @@
     <s:String x:Key="OpenFolder">Open folder</s:String>
     <s:String x:Key="ImportResult">Added: {0}, duplicates: {1}, unreadable: {2}</s:String>
     <s:String x:Key="ExportDone">All replies exported.</s:String>
-    <s:String x:Key="UnexpectedError">Something unexpected went wrong. Details are in error.log in the data folder.</s:String>
-    <s:String x:Key="EmptyFavorites">No favourites yet. Press the star beside a reply to add it here.</s:String>
-    <s:String x:Key="FavoritesOnly">Favourites only</s:String>
-    <s:String x:Key="FieldsHelp">How to add a field</s:String>
-    <s:String x:Key="FieldsHelpTitle">Fields that change every time</s:String>
-    <s:String x:Key="FieldsHelpText">Write a field name in square brackets anywhere in the text, and you will be asked for its value before inserting.</s:String>
-    <s:String x:Key="FieldsHelpWrite">You write</s:String>
-    <s:String x:Key="FieldsHelpGet">It inserts</s:String>
-    <s:String x:Key="FieldsHelpExample">Hello [Customer name], your request number is [Request number].</s:String>
-    <s:String x:Key="FieldsHelpResult">Hello Sara, your request number is 1234.</s:String>
 </ResourceDictionary>

@@ -16,9 +16,9 @@
 ## المزايا
 
 - **إدراج كامل ودقيق:** يظهر الرد دفعة واحدة برموزه وأسطره، ولا يُرسل تلقائيًا، ثم يعود ما كان في الحافظة.
-- **حقول متغيرة:** اكتب `[اسم العميل]` داخل الرد، فيسألك البرنامج عن القيمة قبل الإدراج.
-- **بحث ومفضلة:** زر النجمة يعرض المفضلة وحدها، والبحث لا يفرّق بين (أ، إ، ا) ولا بين (ة، ه).
-- **إدارة كاملة:** إضافة وتعديل وترتيب، وحذف يمكن التراجع عنه.
+- **حقول متغيرة:** اكتب `[اسم العميل]` داخل الرد، ولو ملتصقًا بما قبله مثل `لـ[اسم العميل]`، فيسألك البرنامج عن القيمة قبل الإدراج.
+- **بحث ومفضلة:** زر النجمة يعرض المفضلة وحدها، والبحث لا يفرّق بين (أ، إ، ا) ولا بين (ة، ه) ولا بين (١٢٣، 123).
+- **إدارة كاملة:** إضافة وتعديل وترتيب، وحذف يمكن التراجع عنه خلال 7 ثوانٍ.
 - **على ذوقك:** يمين أو يسار، فاتح أو داكن، وعنوان اللوحة قابل للتغيير.
 
 ## التشغيل
@@ -37,13 +37,15 @@
 | `Enter` في البحث | إدراج أول نتيجة |
 | `Ctrl+N` / `Ctrl+F` | رد جديد / البحث |
 | `F2` / `Del` / `Ctrl+Z` | تعديل / حذف / تراجع |
+| `Ctrl+C` / `Ctrl+D` | نسخ الرد / إضافته إلى المفضلة أو إزالته |
+| `Shift+F10` | خيارات الرد |
 | `Alt+↑` / `Alt+↓` | ترتيب الردود |
 
 ## بياناتك
 
 تُحفظ على جهازك فقط في `%APPDATA%\AutoReplyTyper`، مع نسخة احتياطية تلقائية. لا يتصل البرنامج بالإنترنت. ولحفظها في مجلد آخر (على فلاش مثلًا) شغّله هكذا: `AutoReplyTyper.exe --data "E:\ردودي"`.
 
-**حد معروف:** لا يستطيع البرنامج الكتابة في نافذة تعمل «كمسؤول» إلا إذا شغّلته كمسؤول أيضًا.
+**حد معروف:** لا يستطيع البرنامج الكتابة في نافذة تعمل «كمسؤول» إلا إذا شغّلته كمسؤول أيضًا، فينسخ الرد لتلصقه بنفسك.
 
 </div>
 
@@ -72,6 +74,6 @@ dotnet publish src/AutoReplyTyper -p:PublishProfile=Portable   # artifacts/AutoR
 | `src/AutoReplyTyper` | The WPF panel, dialogs and Windows integration |
 | `tests/smoke` | End-to-end insertion check that CI runs on Windows |
 
-Pushing a tag such as `v2.1.0`, or creating a release on GitHub, builds the `.exe` and attaches it to the release.
+Pushing a tag such as `v2.2.0`, or creating a release on GitHub, builds the `.exe` and attaches it to the release.
 
 The bundled IBM Plex Sans Arabic font is licensed under the [SIL Open Font License](src/AutoReplyTyper/Resources/Fonts/OFL.txt).

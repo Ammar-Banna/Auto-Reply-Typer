@@ -3,47 +3,53 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:AutoReplyTyper.Views"
         Width="560" SizeToContent="Height">
-    <StackPanel Margin="24,8,24,24">
-        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource ReplyTitle}" />
-        <TextBox x:Name="TitleBox" MaxLength="80" TextChanged="OnTitleChanged" AutomationProperties.Name="{DynamicResource ReplyTitle}" />
-        <TextBlock x:Name="TitleNote" Style="{StaticResource Hint}" Margin="0,6,0,0" Visibility="Collapsed" />
-
-        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-            <TextBlock Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center" Text="{DynamicResource ReplyBody}" />
-            <ToggleButton x:Name="FieldsHelp" Style="{StaticResource ButtonBase}" Foreground="{DynamicResource AccentBrush}" Width="32" Height="32" Margin="4,0,0,0"
-                          ToolTip="{DynamicResource FieldsHelp}" ToolTipService.Placement="Top" AutomationProperties.Name="{DynamicResource FieldsHelp}">
-                <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" />
-            </ToggleButton>
-            <Popup x:Name="FieldsPopup" PlacementTarget="{Binding ElementName=FieldsHelp}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
-                   IsOpen="{Binding IsChecked, ElementName=FieldsHelp, Mode=TwoWay}"
-                   Opened="OnHelpOpened" Closed="OnHelpClosed">
-                <Border Width="340" Padding="16,12" CornerRadius="6" Background="{DynamicResource SurfaceBrush}"
-                        BorderBrush="{DynamicResource ControlBrush}" BorderThickness="1">
-                    <StackPanel TextElement.Foreground="{DynamicResource TextBrush}">
-                        <TextBlock FontWeight="SemiBold" Text="{DynamicResource FieldsHelpTitle}" />
-                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="{DynamicResource FieldsHelpText}" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" Text="{DynamicResource FieldsHelpWrite}" />
-                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource FieldsHelpExample}" />
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{DynamicResource FieldsHelpGet}" />
-                        <TextBlock TextWrapping="Wrap" Text="{DynamicResource FieldsHelpResult}" />
-                    </StackPanel>
-                </Border>
-            </Popup>
-        </StackPanel>
-        <TextBox x:Name="BodyBox" Height="200" AcceptsReturn="True" TextWrapping="Wrap" Padding="6,8" VerticalContentAlignment="Top"
-                 VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource ReplyBody}" />
-
-        <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Language}" />
-        <StackPanel Orientation="Horizontal">
-            <RadioButton x:Name="ArabicChip" Style="{StaticResource Chip}" Content="العربية" GroupName="Language" Checked="OnLanguageChanged" />
-            <RadioButton x:Name="EnglishChip" Style="{StaticResource Chip}" Content="English" GroupName="Language" Checked="OnLanguageChanged" />
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="24,0,24,24">
+            <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" Margin="0,12,0,0" Visibility="Collapsed"
+                       AutomationProperties.LiveSetting="Assertive" />
+            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                <Button Style="{StaticResource PrimaryButton}" Content="{DynamicResource Save}" MinWidth="110" Click="OnSave" ToolTip="Ctrl+Enter" />
+                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cancel}" MinWidth="90" Margin="8,0,0,0" IsCancel="True" />
+            </StackPanel>
         </StackPanel>
 
-        <TextBlock x:Name="ErrorText" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" Margin="0,12,0,0" Visibility="Collapsed"
-                   AutomationProperties.LiveSetting="Assertive" />
-        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
-            <Button Style="{StaticResource PrimaryButton}" Content="{DynamicResource Save}" MinWidth="110" Click="OnSave" ToolTip="Ctrl+Enter" />
-            <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cancel}" MinWidth="90" Margin="8,0,0,0" IsCancel="True" />
-        </StackPanel>
-    </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="24,8,24,4">
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource ReplyTitle}" />
+                <TextBox x:Name="TitleBox" MaxLength="80" TextChanged="OnTitleChanged" AutomationProperties.Name="{DynamicResource ReplyTitle}" />
+                <TextBlock x:Name="SameTitleNote" Style="{StaticResource Hint}" Text="{DynamicResource TitleExists}" Margin="0,6,0,0" Visibility="Collapsed" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center" Text="{DynamicResource ReplyBody}" />
+                    <ToggleButton x:Name="FieldsHelp" Style="{StaticResource ButtonBase}" Foreground="{DynamicResource AccentBrush}" Width="32" Height="32" Margin="4,0,0,0"
+                                  ToolTip="{DynamicResource FieldsHelp}" ToolTipService.Placement="Top" AutomationProperties.Name="{DynamicResource FieldsHelp}">
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" />
+                    </ToggleButton>
+                    <Popup x:Name="FieldsPopup" PlacementTarget="{Binding ElementName=FieldsHelp}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                           IsOpen="{Binding IsChecked, ElementName=FieldsHelp, Mode=TwoWay}"
+                           Opened="OnHelpOpened" Closed="OnHelpClosed">
+                        <Border Width="340" Padding="16,12" CornerRadius="6" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource ControlBrush}" BorderThickness="1">
+                            <StackPanel TextElement.Foreground="{DynamicResource TextBrush}">
+                                <TextBlock FontWeight="SemiBold" Text="{DynamicResource FieldsHelpTitle}" />
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="{DynamicResource FieldsHelpText}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0" Text="{DynamicResource FieldsHelpWrite}" />
+                                <TextBlock TextWrapping="Wrap" Text="{DynamicResource FieldsHelpExample}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="{DynamicResource FieldsHelpGet}" />
+                                <TextBlock TextWrapping="Wrap" Text="{DynamicResource FieldsHelpResult}" />
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </StackPanel>
+                <TextBox x:Name="BodyBox" Height="200" AcceptsReturn="True" TextWrapping="Wrap" Padding="6,8" VerticalContentAlignment="Top"
+                         VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{DynamicResource ReplyBody}" />
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="{DynamicResource Language}" />
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="ArabicChip" Style="{StaticResource Chip}" Content="العربية" GroupName="Language" Checked="OnLanguageChanged" />
+                    <RadioButton x:Name="EnglishChip" Style="{StaticResource Chip}" Content="English" GroupName="Language" Checked="OnLanguageChanged" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </views:DialogWindow>

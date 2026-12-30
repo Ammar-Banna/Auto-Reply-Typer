@@ -6,17 +6,22 @@ using AutoReplyTyper.Core;
 
 namespace AutoReplyTyper.Views;
 
+/// <summary>Adds or edits one reply.</summary>
 public partial class EditorWindow : DialogWindow
 {
     readonly Reply _original;
     readonly ReplyLibrary _library;
 
+    /// <summary>The reply as saved. Only meaningful when the dialog returned true.</summary>
     public Reply Result { get; private set; }
 
     public EditorWindow(Reply reply, ReplyLibrary library, bool isNew)
     {
-        (_original, _library, Result) = (reply, library, reply);
+        // Compare and store with \n; the text box works with \r\n.
+        _original = reply with { Body = reply.Body.ReplaceLineEndings("\n") };
+        (_library, Result) = (library, reply);
         InitializeComponent();
+
         Title = App.Text(isNew ? "AddReply" : "EditReply");
         TitleBox.Text = reply.Title;
         BodyBox.Text = reply.Body;
@@ -24,64 +29,68 @@ public partial class EditorWindow : DialogWindow
         Loaded += (_, _) => TitleBox.Focus();
     }
 
-    Reply Current => _original with
+    ReplyLanguage SelectedLanguage => EnglishChip.IsChecked == true ? ReplyLanguage.En : ReplyLanguage.Ar;
+
+    /// <summary>What the dialog contains right now.</summary>
+    Reply Draft => _original with
     {
         Title = TitleBox.Text.Trim(),
-        // Compare and store with \n; the text box works with \r\n.
         Body = BodyBox.Text.ReplaceLineEndings("\n"),
-        Language = EnglishChip.IsChecked == true ? ReplyLanguage.En : ReplyLanguage.Ar,
+        Language = SelectedLanguage,
     };
+
+    // Reacting to input -------------------------------------------------------------------------
+
+    void OnTitleChanged(object sender, TextChangedEventArgs e) => WarnAboutSameTitle();
 
     void OnLanguageChanged(object sender, RoutedEventArgs e)
     {
-        var language = Current.Language;
         TitleBox.FlowDirection = BodyBox.FlowDirection =
-            language == ReplyLanguage.Ar ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-        CheckTitle();
+            SelectedLanguage == ReplyLanguage.Ar ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        WarnAboutSameTitle();
+    }
+
+    void WarnAboutSameTitle()
+    {
+        var exists = Draft.Title.Length > 0 && _library.HasTitle(SelectedLanguage, Draft.Title, except: _original.Id);
+        SameTitleNote.Visibility = exists ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        switch (e.Key)
+        {
+            case Key.Escape when FieldsPopup.IsOpen: FieldsHelp.IsChecked = false; break; // the help only, not the dialog
+            case Key.Enter when Keyboard.Modifiers == ModifierKeys.Control: Save(); break;
+            default: return;
+        }
+        e.Handled = true;
     }
 
     // Clicking the icon while the help is open first closes the popup; without this the same click would reopen it.
     void OnHelpOpened(object? sender, EventArgs e) => FieldsHelp.IsHitTestVisible = false;
     void OnHelpClosed(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => FieldsHelp.IsHitTestVisible = true);
 
-    void OnTitleChanged(object sender, TextChangedEventArgs e) => CheckTitle();
-
-    void CheckTitle()
-    {
-        var exists = TitleBox.Text.Trim().Length > 0 && _library.HasTitle(Current.Language, TitleBox.Text, _original.Id);
-        TitleNote.Text = App.Text("TitleExists");
-        TitleNote.Visibility = exists ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    protected override void OnPreviewKeyDown(KeyEventArgs e)
-    {
-        base.OnPreviewKeyDown(e);
-        if (e.Key == Key.Escape && FieldsPopup.IsOpen)
-        {
-            // Close the help only, not the whole dialog.
-            FieldsHelp.IsChecked = false;
-            e.Handled = true;
-            return;
-        }
-        if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.Control) return;
-        e.Handled = true;
-        Save();
-    }
+    // Saving and closing ------------------------------------------------------------------------
 
     void OnSave(object sender, RoutedEventArgs e) => Save();
 
     void Save()
     {
-        var reply = Current;
-        if (reply.Title.Length == 0) { Reject("TitleRequired", TitleBox); return; }
-        if (string.IsNullOrWhiteSpace(reply.Body)) { Reject("BodyRequired", BodyBox); return; }
-        Result = reply;
-        DialogResult = true;
+        var draft = Draft;
+        if (draft.Title.Length == 0) Reject("TitleRequired", TitleBox);
+        else if (string.IsNullOrWhiteSpace(draft.Body)) Reject("BodyRequired", BodyBox);
+        else
+        {
+            Result = draft;
+            DialogResult = true;
+        }
     }
 
-    void Reject(string message, TextBox field)
+    void Reject(string messageKey, TextBox field)
     {
-        ErrorText.Text = App.Text(message);
+        ErrorText.Text = App.Text(messageKey);
         ErrorText.Visibility = Visibility.Visible;
         field.Focus();
     }
@@ -89,10 +98,7 @@ public partial class EditorWindow : DialogWindow
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        var before = _original with { Body = _original.Body.ReplaceLineEndings("\n") };
-        if (DialogResult == true || Current == before) return;
-        var options = FlowDirection == FlowDirection.RightToLeft ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : MessageBoxOptions.None;
-        if (MessageBox.Show(this, App.Text("DiscardChanges"), Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No, options) != MessageBoxResult.Yes)
-            e.Cancel = true;
+        var hasChanges = DialogResult != true && Draft != _original;
+        if (hasChanges && !Alert.Confirm(App.Text("DiscardChanges"))) e.Cancel = true;
     }
 }
