@@ -47,6 +47,10 @@
 
 **حد معروف:** لا يستطيع البرنامج الكتابة في نافذة تعمل «كمسؤول» إلا إذا شغّلته كمسؤول أيضًا، فينسخ الرد لتلصقه بنفسك.
 
+## الترخيص
+
+المشروع مرخّص برخصة [MIT](LICENSE): يحق لأي شخص استخدامه وتعديله ونشره، بشرط إبقاء إشعار الحقوق.
+
 </div>
 
 ---
@@ -76,4 +80,6 @@ dotnet publish src/AutoReplyTyper -p:PublishProfile=Portable   # artifacts/AutoR
 
 Pushing a tag such as `v2.2.0`, or creating a release on GitHub, builds the `.exe` and attaches it to the release.
 
-The bundled IBM Plex Sans Arabic font is licensed under the [SIL Open Font License](src/AutoReplyTyper/Resources/Fonts/OFL.txt).
+### License
+
+[MIT](LICENSE). The bundled IBM Plex Sans Arabic font is licensed separately under the [SIL Open Font License](src/AutoReplyTyper/Resources/Fonts/OFL.txt).
